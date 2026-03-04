@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Meow 🎉🐱</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>🎀Can You Find The Birthday Cat? 🎀</h1>
+<p id="attemptCounter">Attempts: 0</p>
+
+<div class="cat-game">
+    <img src="images/wrong-cat1.jpg" class="cat" onclick="wrongCat(this, 0)">
+    <img src="images/wrong-cat2.jpg" class="cat" onclick="wrongCat(this, 1)">
+    <img src="images/correct-cat.jpg" class="cat" onclick="correctCat()">
+    <img src="images/wrong-cat3.jpg" class="cat" onclick="wrongCat(this, 2)">
+    <img src="images/wrong-cat4.jpg" class="cat" onclick="wrongCat(this, 3)">
+    <img src="images/wrong-cat5.jpg" class="cat" onclick="wrongCat(this, 4)">
+</div>
+
+<!-- Correct Popup -->
+<div class="popup" id="birthdayPopup">
+    <div class="popup-content letter-layout">
+        <div class="letter-text">
+            <pre id="letterText"></pre>
+        </div>
+
+        <div class="letter-gif">
+            <img src="images/cute-cat.gif" width="150">
+        </div>
+
+        <button onclick="closePopup()">Close</button>
+    </div>
+</div>
+
+<!-- Wrong Popup -->
+<div class="popup" id="wrongPopup">
+    <div class="popup-content">
+        <h2>BOO 😾</h2>
+        <p id="wrongMessage">blablabla</p>
+        <img id="wrongImage" src="images/boo-cat1.png" width="120">
+        <br>
+        <button onclick="closeWrong()">Okay</button>
+    </div>
+</div>
+
+<!-- Extra Popups -->
+<div class="popup" id="catchPopup">
+    <div class="popup-content">
+        <h2>😼 Catch me if you can</h2>
+        <img src="images/dancing-cat3.gif" width="200">
+        <br>
+        <button onclick="closeCatch()">Close</button>
+    </div>
+</div>
+
+<div class="popup" id="madPopup">
+    <div class="popup-content">
+        <h2>😏 Did I make you mad?</h2>
+        <img src="images/dancing-cat1.gif" width="200">
+        <br>
+        <button onclick="closeMad()">Close</button>
+    </div>
+</div>
+
+<div class="popup" id="mockPopup">
+    <div class="popup-content">
+        <h2>😈 Hihihihi wrong again</h2>
+        <img src="images/dancing-cat2.gif" width="200">
+        <br>
+        <button onclick="closeMock()">Close</button>
+    </div>
+</div>
+
+<script>
+
+let attempts = 0;
+let lastWrongIndex = null;
+
+const wrongCats = [
+    { msg: "blablabla 🐱", img: "images/boo-cat1.png" },
+    { msg: "Hihihihi, wrong cat 😹", img: "images/boo-cat2.png" },
+    { msg: "Do you like this photo? 😾", img: "images/boo-cat3.png" },
+    { msg: "How about this photo? 😸", img: "images/boo-cat4.png" },
+    { msg: "Nopee..! 😿", img: "images/boo-cat5.png" }
+];
+
+function wrongCat(element, index) {
+    attempts++;
+    document.getElementById("attemptCounter").innerText = "Attempts: " + attempts;
+
+    lastWrongIndex = index;
+
+    element.classList.add("shake");
+    setTimeout(() => element.classList.remove("shake"), 400);
+
+    const wrong = wrongCats[index];
+    document.getElementById("wrongMessage").innerText = wrong.msg;
+    document.getElementById("wrongImage").src = wrong.img;
+
+    document.getElementById("wrongPopup").style.display = "flex";
+}
+
+function correctCat() {
+    const suspense = document.createElement("div");
+    suspense.id = "suspense";
+    suspense.innerText = "WAIT...";
+    document.body.appendChild(suspense);
+
+    setTimeout(() => {
+        suspense.remove();
+        document.getElementById("birthdayPopup").style.display = "flex";
+        explosionEffect();
+        typeWriterEffect();
+    }, 1500);
+}
+
+function closePopup() {
+    document.getElementById("birthdayPopup").style.display = "none";
+}
+
+function closeWrong() {
+    document.getElementById("wrongPopup").style.display = "none";
+
+    if (lastWrongIndex === 0)
+        document.getElementById("catchPopup").style.display = "flex";
+
+    if (lastWrongIndex === 1)
+        document.getElementById("madPopup").style.display = "flex";
+
+    if (lastWrongIndex === 3)
+        document.getElementById("mockPopup").style.display = "flex";
+}
+
+function closeCatch(){ document.getElementById("catchPopup").style.display="none"; }
+function closeMad(){ document.getElementById("madPopup").style.display="none"; }
+function closeMock(){ document.getElementById("mockPopup").style.display="none"; }
+
+const fullLetter = `YOUR WISH`;
+
+function typeWriterEffect() {
+    let i = 0;
+    const speed = 35;
+    const letter = document.getElementById("letterText");
+    letter.innerText = "";
+
+    function typing() {
+        if (i < fullLetter.length) {
+            letter.innerText += fullLetter.charAt(i);
+            i++;
+            setTimeout(typing, speed);
+        }
+    }
+    typing();
+}
+
+function explosionEffect() {
+    const types = ['flower.png','heart.png','sparkle.png'];
+    for (let i = 0; i < 40; i++) {
+        let img = document.createElement("img");
+        img.src = "images/" + types[Math.floor(Math.random()*types.length)];
+        img.className = "explosion";
+        img.style.left = Math.random() * 100 + "vw";
+        img.style.animationDuration = (2 + Math.random()*3) + "s";
+        document.body.appendChild(img);
+        setTimeout(() => img.remove(), 5000);
+    }
+}
+
+const correctCatImage = document.querySelectorAll(".cat")[2];
+
+correctCatImage.addEventListener("mouseover", function() {
+    const x = Math.random() * 250 - 125;
+    const y = Math.random() * 250 - 125;
+
+    this.style.position = "relative";
+    this.style.transform = `translate(${x}px, ${y}px)`;
+});
+
+</script>
+
+</body>
+</html>
